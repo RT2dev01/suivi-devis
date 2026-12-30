@@ -32,7 +32,7 @@ header .mute{color:#c4dccb}
 .figs{display:flex;flex-wrap:wrap;gap:12px 36px}.figs b{display:block;font-size:28px;line-height:1.15}.figs span{font-size:14px;color:#c4dccb}
 </style>
 <header class="band"><div class="top">
-<div><p class="mute"><span id="co"></span> · données de démonstration fictives</p><h1 id="ttl">À relancer</h1></div>
+<div><p class="mute"><span id="co"></span><span id="fic"> · données de démonstration fictives</span></p><h1 id="ttl">À relancer</h1></div>
 <div class="figs" id="figs"></div>
 </div></header>
 
@@ -46,14 +46,26 @@ header .mute{color:#c4dccb}
 #msg{display:grid;gap:12px;align-content:start}#txt{min-height:270px;resize:vertical;padding:16px}
 @media(max-width:760px){#work{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+#ses{padding-block:14px;border-bottom:1px solid var(--line)}#ses label{flex:0 1 215px}#ses .row{align-items:end}#ses .row+*{margin-top:10px}
+#new[hidden]{display:none}@media(max-width:640px){#ses .row:not([hidden]){display:grid;grid-template-columns:1fr 1fr}#ses label{grid-column:1/-1}#ses button{height:100%;padding-inline:8px}}button.warn{background:var(--clay);border-color:var(--clay);color:#fff}
+</style>
 <main>
+<section class="band" id="ses" aria-label="Sessions">
+<div class="row"><label>Session<select id="cur"></select></label>
+<button id="s-new" aria-expanded="false" aria-controls="new">Nouvelle session</button>
+<button id="s-out">Enregistrer dans un fichier</button><button id="s-in">Ouvrir un fichier</button><button id="s-del">Supprimer la session</button>
+<input id="s-file" type="file" accept=".json,application/json" aria-label="Fichier de session" hidden></div>
+<form id="new" class="row" hidden><label style="flex-basis:340px">Nom de l'entreprise ou de l'utilisateur<input id="n-n" maxlength="80" required></label><button class="go">Créer la session</button></form>
+<p class="mute">Chaque session a ses propres dossiers et réglages, enregistrés automatiquement dans ce navigateur. Le fichier sert de copie de sauvegarde ou à changer d'appareil.</p>
+</section>
 <section class="band" id="work">
 <div id="todo" aria-label="Dossiers à relancer"></div>
 <div id="msg"></div>
 </section>
 
 <style>
-.tools{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin:16px 0}
+.tools{display:grid;grid-template-columns:2fr 1fr auto auto;gap:10px;margin:16px 0}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--mute);font-weight:600}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
 td.num,th.num{text-align:right}td select{min-width:130px}
 @media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}}
@@ -64,6 +76,7 @@ td.num,th.num{text-align:right}td select{min-width:130px}
 <label>Rechercher<input id="q" type="search" placeholder="Client ou travaux"></label>
 <label>Afficher<select id="f"><option value="">Tout</option><option value="devis">Devis</option><option value="facture">Factures</option><option value="ouvert">En attente</option></select></label>
 <button id="undo" style="align-self:end">Annuler</button>
+<button id="wipe" style="align-self:end">Tout effacer</button>
 </div>
 <table class="stack"><thead><tr><th>Client</th><th>Type</th><th class="num">Montant</th><th>Envoyé</th><th>Échéance</th><th>Statut</th></tr></thead><tbody id="rows"></tbody></table>
 <p class="mute" id="none" hidden>Aucun dossier ne correspond.</p>
@@ -74,7 +87,7 @@ td.num,th.num{text-align:right}td select{min-width:130px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px;background:var(--soft)}
 summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}details>*+*{margin-top:12px}
 #sum{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;font-weight:600;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;font-weight:600;width:max-content;max-width:90vw}
 </style>
 <section class="band two">
 <div><h2>Résumé du lundi</h2><div id="sum"></div><button id="cpsum" class="go">Copier le résumé</button></div>
@@ -92,7 +105,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}details>*+
 <label>Nom de l'entreprise<input id="s-n"></label>
 <label>Relancer un devis après (jours)<input id="s-d" type="number" min="1" max="90"></label>
 <label>Délai de paiement des factures (jours)<input id="s-p" type="number" min="1" max="120"></label>
-<button id="reset">Remettre la démonstration à zéro</button></details>
+<button id="reset">Recharger la démonstration</button></details>
 </div></section>
 </main>
 <div id="toast" role="status" hidden></div>
@@ -110,7 +123,7 @@ const fr=s=>s.split('-').reverse().join('.');
 const chf=n=>'CHF '+(Math.round(n*100)/100).toFixed(n%1?2:0).replace(/\B(?=(\d{3})+(?!\d))/g,"'");
 const jours=n=>n+(n>1?' jours':' jour');
 const demo=()=>{const t=today(),x=(id,c,o,t2,m,ago,st,r)=>({id,c,o,t:t2,m,d:plus(t,-ago),st,r:r.map(n=>plus(t,-n))});return{
-set:{n:'Jardins du Vallon',d:7,p:30},sel:null,list:[
+demo:true,set:{n:'Jardins du Vallon',d:7,p:30},sel:null,list:[
 x(1,'Mme Rochat','Taille de haies et évacuation','facture',1840,52,'attente',[12]),
 x(2,'M. Delacrétaz','Pose de gazon, 120 m²','facture',4260,41,'attente',[]),
 x(3,'PPE Les Tilleuls','Entretien annuel des extérieurs','devis',7800,16,'attente',[]),
@@ -133,7 +146,23 @@ const letter=x=>{const n=x.r.length,m=chf(x.m),sign='\n\nMeilleures salutations,
 if(x.t==='devis')return`Bonjour ${x.c},\n\n`+(n?`Je me permets de revenir vers vous au sujet du devis du ${fr(x.d)} (${x.o}, ${m}).\n\nSouhaitez-vous aller de l'avant, ou préférez-vous que je classe le dossier ? Une réponse en un mot me suffit pour organiser le planning.`:`Avez-vous pu regarder le devis envoyé le ${fr(x.d)} (${x.o}, ${m}) ?\n\nSi un point n'est pas clair ou si vous souhaitez adapter les travaux, répondez simplement à ce message.`)+sign;
 const e=fr(due(x));
 return`Bonjour ${x.c},\n\n`+(n===0?`Sauf erreur de ma part, la facture du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}, est encore ouverte.\n\nPouvez-vous vérifier de votre côté ? Si le paiement vient de partir, merci de ne pas tenir compte de ce message.`:n===1?`Malgré mon premier rappel, je n'ai pas encore reçu le paiement de la facture du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}.\n\nMerci de la régler dans les 10 jours. En cas de difficulté, écrivez-moi et nous trouverons une solution.`:`La facture du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}, reste impayée après ${n} rappels.\n\nMerci de la régler d'ici au ${fr(plus(today(),10))}, ou de me proposer un échéancier par écrit avant cette date.`)+sign};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Sessions : un index (nom de chaque session, session ouverte) et une clé de stockage par session
+const IDX='suivi-devis-sessions',key=id=>id==='1'?KEY:KEY+'-'+id;let cur='1',mem={cur:'1',list:[]};
+const blank=n=>({set:{n:n||'Mon entreprise',d:7,p:30},sel:null,list:[]});
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const index=()=>{const i=read(IDX);return i&&Array.isArray(i.list)?i:mem};
+const setIndex=i=>{mem=i;try{localStorage.setItem(IDX,JSON.stringify(i))}catch(e){}};
+const save=()=>{const i=index(),e=i.list.find(x=>x.id===cur);if(e)e.n=S.set.n;else i.list.push({id:cur,n:S.set.n});i.cur=cur;setIndex(i);
+try{localStorage.setItem(key(cur),JSON.stringify(S));return true}catch(e){toast('Enregistrement impossible dans ce navigateur : utilisez « Enregistrer dans un fichier »');return false}};
+const show=(id,s)=>{cur=id;S=s;past=[];draft={};$('q').value=$('f').value='';const ok=save();draw();return ok};
+const create=s=>show(Date.now().toString(36)+Math.random().toString(36).slice(2,6),s);
+const valid=s=>s&&Array.isArray(s.list)&&s.set;
+// Un fichier ouvert vient de l'extérieur : on ne garde que les champs connus, dans le bon format
+const clean=s=>{if(!valid(s))return null;const txt=v=>String(v??'').slice(0,300),n=(v,d,max)=>Math.min(max,Math.max(1,Math.round(+v)||d)),isDate=v=>typeof v==='string'&&date(v)===v;
+const list=s.list.filter(x=>x&&x.c&&['devis','facture'].includes(x.t)&&Number.isFinite(+x.m)&&+x.m>0&&isDate(x.d));
+return{lost:s.list.length-list.length,s:{demo:s.demo===true,set:{n:txt(s.set.n).trim()||'Mon entreprise',d:n(s.set.d,7,90),p:n(s.set.p,30,120)},sel:null,list:list.map((x,i)=>({id:i+1,c:txt(x.c),o:txt(x.o),t:x.t,m:+x.m,d:x.d,st:(x.t==='devis'?['attente','accepte','refuse']:['attente','regle']).includes(x.st)?x.st:'attente',r:Array.isArray(x.r)?x.r.filter(isDate):[]}))}}};
+// Action destructive : le premier clic demande confirmation, le second exécute
+const twice=(b,ask,fn)=>{const say=b.textContent;let t;const off=()=>{clearTimeout(t);t=0;b.textContent=say;b.classList.remove('warn')};b.onblur=off;b.onclick=()=>{if(t){off();fn()}else{b.textContent=ask;b.classList.add('warn');t=setTimeout(off,5000)}}};
 const act=(fn,say)=>{past.push(JSON.stringify(S));if(past.length>30)past.shift();fn();save();draw();if(say)toast(say)};
 let tm;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,2600)};
 const copy=(s,ok)=>{const no=()=>toast('Copie refusée : sélectionnez le texte à la main');try{navigator.clipboard.writeText(s).then(()=>toast(ok),no)}catch(e){no()}};
@@ -145,9 +174,11 @@ $('rows').innerHTML=l.map(x=>{const o=x.t==='devis'?[['attente','En attente'],['
 return`<tr><td data-l="Client"><b>${esc(x.c)}</b><br><span class="mute">${esc(x.o)}</span></td><td data-l="Type">${x.t==='devis'?'Devis':'Facture'}</td><td data-l="Montant" class="num">${chf(x.m)}</td><td data-l="Envoyé" class="num">${fr(x.d)}</td><td data-l="Échéance" class="num">${x.t==='facture'?fr(due(x)):''}</td><td data-l="Statut"><select id="st-${x.id}" data-id="${x.id}" aria-label="Statut de ${esc(x.c)}">${o.map(([v,n])=>`<option value="${v}"${v===x.st?' selected':''}>${n}</option>`).join('')}</select>${x.st==='accepte'?`<button data-bill="${x.id}" style="margin-top:6px">Facturer</button>`:''}</td></tr>`}).join('')};
 const draw=()=>{const t=todo();let x=t.find(y=>y.id===S.sel)||t[0];S.sel=x?x.id:null;
 const late=S.list.filter(y=>y.t==='facture'&&open(y)&&since(due(y))>0),dv=S.list.filter(y=>y.t==='devis'&&open(y));
-$('co').textContent=S.set.n;$('ttl').textContent=t.length?`${t.length} ${t.length>1?'dossiers':'dossier'} à relancer`:'Tout est à jour';
+const seen={};$('cur').innerHTML=index().list.map(i=>{const k=seen[i.n]=(seen[i.n]||0)+1;return`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.n)}${k>1?` (${k})`:''}</option>`}).join('');
+$('fic').hidden=!S.demo;$('wipe').disabled=!S.list.length;$('wipe').style.opacity=S.list.length?1:.5;$('none').textContent=S.list.length?'Aucun dossier ne correspond.':'Aucun dossier pour le moment.';
+$('co').textContent=S.set.n;$('ttl').textContent=t.length?`${t.length} ${t.length>1?'dossiers':'dossier'} à relancer`:S.list.length?'Tout est à jour':'Aucun dossier';
 $('figs').innerHTML=`<div><b class="num">${chf(total(late))}</b><span>factures en retard</span></div><div><b class="num">${chf(total(dv))}</b><span>devis en attente</span></div>`;
-$('todo').innerHTML=t.map(y=>`<button data-sel="${y.id}" aria-pressed="${y===x}"><b>${esc(y.c)}</b><b class="num">${chf(y.m)}</b><small>${esc(y.o)}</small><small class="${y.t==='facture'&&y!==x?'late':''}">${y.t==='facture'?jours(since(due(y)))+' de retard':'devis, '+jours(since(y.d))}</small></button>`).join('')||'<p>Aucune relance nécessaire. Les prochains dossiers apparaîtront ici dès que leur délai sera dépassé.</p>';
+$('todo').innerHTML=t.map(y=>`<button data-sel="${y.id}" aria-pressed="${y===x}"><b>${esc(y.c)}</b><b class="num">${chf(y.m)}</b><small>${esc(y.o)}</small><small class="${y.t==='facture'&&y!==x?'late':''}">${y.t==='facture'?jours(since(due(y)))+' de retard':'devis, '+jours(since(y.d))}</small></button>`).join('')||`<p>${S.list.length?'Aucune relance nécessaire. Les prochains dossiers apparaîtront ici dès que leur délai sera dépassé.':'Ajoutez votre premier dossier plus bas, ou collez vos lignes depuis Excel.'}</p>`;
 $('msg').innerHTML=x?`<label for="txt">${x.t==='devis'?'Relance de devis':x.r.length>1?'Dernier rappel':x.r.length?'Deuxième rappel':'Premier rappel'} pour ${esc(x.c)}</label><textarea id="txt"></textarea><div class="row"><button id="cp" class="go">Copier le message</button><button id="sent">Marquer comme relancé</button><button id="done">${x.t==='devis'?'Devis accepté':'Facture payée'}</button></div><p class="mute">${x.r.length?'Déjà relancé le '+x.r.map(fr).join(', le '):'Jamais relancé'}. Relisez avant d’envoyer.</p>`:'';
 if(x){$('txt').value=draft[x.id]??letter(x);$('txt').oninput=e=>draft[x.id]=e.target.value;
 $('cp').onclick=()=>copy($('txt').value,'Message copié');
@@ -171,10 +202,23 @@ $('imp').onclick=()=>{const ok=[],bad=[];$('paste').value.split('\n').filter(l=>
 if(ok.length)act(()=>ok.forEach(x=>S.list.unshift({id:nid(),...x})));$('paste').value=bad.join('\n');toast(`${ok.length} importé(s)`+(bad.length?`, ${bad.length} ligne(s) à corriger`:''))};
 $('s-n').onchange=e=>act(()=>{S.set.n=e.target.value.trim()||'Mon entreprise';draft={}});
 for(const[k,i]of[['d','s-d'],['p','s-p']])$(i).onchange=e=>act(()=>{S.set[k]=Math.max(1,Math.round(+e.target.value)||S.set[k]);draft={}});
-$('reset').onclick=()=>act(()=>{S=demo();draft={}},'Démonstration remise à zéro');
+$('reset').onclick=()=>act(()=>{S=demo();draft={}},'Démonstration rechargée dans cette session');
+twice($('wipe'),'Confirmer : tout effacer',()=>act(()=>{if(S.demo)S.set.n='Mon entreprise';S.demo=false;S.list=[];S.sel=null;draft={}},'Tout est effacé. « Annuler » permet de revenir en arrière'));
+twice($('s-del'),'Confirmer la suppression',()=>{const i=index();i.list=i.list.filter(x=>x.id!==cur);setIndex(i);try{localStorage.removeItem(key(cur))}catch(e){}
+const n=i.list.find(x=>valid(read(key(x.id))));if(n)show(n.id,read(key(n.id)));else create(blank());toast('Session supprimée')});
+$('cur').onchange=e=>{const s=read(key(e.target.value));if(valid(s)){show(e.target.value,s);toast('Session ouverte : '+S.set.n)}else{draw();toast('Cette session est introuvable')}};
+$('s-new').onclick=()=>{const h=$('new').hidden=!$('new').hidden;$('s-new').setAttribute('aria-expanded',!h);if(!h)$('n-n').focus()};
+$('new').onsubmit=e=>{e.preventDefault();const n=$('n-n').value.trim();if(!n)return;const ok=create(blank(n));e.target.reset();$('new').hidden=true;$('s-new').setAttribute('aria-expanded',false);if(ok)toast('Session créée : '+n)};
+$('s-out').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'suivi-devis',version:1,session:S},null,1)],{type:'application/json'}));
+a.href=u;a.download='suivi-'+(S.set.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'session')+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4);toast('Session enregistrée dans un fichier')};
+$('s-in').onclick=()=>$('s-file').click();
+$('s-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let c=null;try{const j=JSON.parse(await f.text());if(j&&j.app==='suivi-devis')c=clean(j.session)}catch(x){}e.target.value='';
+if(!c)return toast("Ce fichier n'est pas une session de ce programme");if(create(c.s))toast('Session ouverte : '+S.set.n+(c.lost?`, ${c.lost} ligne(s) illisible(s) ignorée(s)`:''))};
+// Même session ouverte dans deux onglets : on reprend la dernière version enregistrée
+addEventListener('storage',e=>{if(e.key===key(cur)&&e.newValue){const s=read(e.key);if(valid(s)){S=s;past=[];draw()}}else if(e.key===IDX)draw()});
 const F=['a-c','a-o','a-t','a-m','a-d','paste','q','f'];
-const start=h=>{let s=h&&h.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=s&&Array.isArray(s.list)&&s.set?s:demo();draft=h&&h.draft||{};if(h&&h.v)F.forEach((i,n)=>{if(h.v[n])$(i).value=h.v[n]});draw()};
+const start=h=>{const i=index();if(i.list.some(x=>x.id===i.cur))cur=i.cur;let s=h&&h.S;if(!s)s=read(key(cur));
+S=valid(s)?s:demo();if(S.demo===undefined)S.demo=S.set.n==='Jardins du Vallon';save();draft=h&&h.draft||{};if(h&&h.v)F.forEach((i,n)=>{if(h.v[n])$(i).value=h.v[n]});draw()};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S,draft,v:F.map(i=>$(i).value)}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
