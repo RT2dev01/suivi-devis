@@ -4,52 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Suivi devis et factures</title>
-<meta name="claude:search" content="Bêta d'un outil de suivi des devis et factures pour artisan, avec les données d'un paysagiste fictif. On y voit qui relancer, on copie une relance déjà rédigée, on change le statut des dossiers, on ajoute ou colle des lignes et on copie un résumé hebdomadaire. Vert profond, blanc et terre cuite. Aussi : relance de factures, mini CRM, tableau de bord artisan.">
+<meta name="claude:search" content="Bêta d'un outil de suivi des devis et factures pour artisan, avec les données d'un paysagiste fictif. On y voit qui relancer, on copie une relance déjà rédigée, on change le statut des dossiers, on ajoute ou colle des lignes et on copie un résumé hebdomadaire. Vert, jaune pastel et blanc. Aussi : relance de factures, mini CRM, tableau de bord artisan.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1812);--ink:light-dark(#13251b,#eaf3ec);--soft:light-dark(#edf4ee,#14261c);--mute:light-dark(#4d6156,#a5b9ac);--line:light-dark(#cbd9cf,#2c4437);--green:#17452f;--clay:#bf4218;--hot:light-dark(#b23a12,#ff9468)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#14291d;--mute:#4b6054;--line:#cfdcd3;--field:#8fa597;--green:#1b5a3c;--deep:#134630;--leaf:#dff0e3;--sun:#fff6cf;--sun2:#ffe99a;--clay:#b23a12;--r:14px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-.band{padding:28px max(16px,calc((100vw - 1180px)/2))}
-h1,h2{margin:0;line-height:1.1;font-weight:700;text-wrap:balance}h1{font-size:clamp(30px,5vw,44px)}h2{font-size:26px}p{margin:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:44px max(20px,calc((100vw - 1180px)/2))}
+h1,h2{margin:0;line-height:1.12;font-weight:700;letter-spacing:-.015em;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:28px}p{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mute{color:var(--mute);font-size:15px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Boutons et champs */
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer}
-button.go{background:var(--clay);border-color:var(--clay);color:#fff}
-input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mute{color:var(--mute);font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:640px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:4px 0 4px 7em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--mute);font-size:14px}}
+button{min-height:46px;padding:8px 18px;border:1px solid var(--field);border-radius:10px;background:var(--bg);font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){background:var(--leaf);border-color:var(--green)}
+button:disabled{cursor:default}
+button.go{background:var(--green);border-color:var(--green);color:#fff}button.go:hover:not(:disabled){background:var(--deep)}
+button.warn,button.warn:hover:not(:disabled){background:var(--clay);border-color:var(--clay);color:#fff}
+input,select,textarea{width:100%;min-height:46px;padding:8px 14px;border:1px solid var(--field);border-radius:10px;background-color:var(--bg)}
+input::placeholder{color:var(--mute)}
+select{appearance:none;padding-right:38px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2314291d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+option{background:#fff}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+label{display:grid;gap:6px;font-size:15px;font-weight:600}
+
+/* Bande verte : titre et montants */
+header{background:var(--green);color:#fff}header .mute{color:#dcefe2}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
+.figs{display:flex;flex-wrap:wrap;gap:12px}.figs div{flex:1 1 auto;padding:14px 20px;border-radius:var(--r);background:#fff;color:var(--ink)}.figs div:first-child{background:var(--sun2)}
+.figs b{display:block;font-size:30px;line-height:1.2}.figs span{font-size:15px;white-space:nowrap}
+
+/* Bande blanche : sessions */
+#ses{padding-block:22px}#ses label{flex:0 1 200px}#ses .row{align-items:end}#ses .row+*{margin-top:14px}#ses button{padding-inline:14px}
+
+/* Bande jaune : relances */
+#work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;background:var(--sun)}
+#work:has(#msg:empty){grid-template-columns:minmax(0,1fr)}#msg:empty{display:none}
+#todo{display:grid;gap:10px;align-content:start}#todo>p{font-size:19px;text-wrap:pretty}
+#todo button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 18px;border-color:transparent;border-radius:var(--r);font-weight:400}
+#todo button:hover{border-color:var(--green);background:#fff}
+#todo button>:nth-child(even){text-align:right}#todo small{font-size:15px;color:var(--mute)}#todo .late{color:var(--clay);font-weight:600}
+#todo button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}#todo button[aria-pressed=true] small{color:#dcefe2}
+#msg{display:grid;gap:14px;align-content:start;padding:22px;border-radius:var(--r);background:#fff}#msg label{font-size:18px}
+#txt{min-height:340px;resize:vertical;padding:16px}
+
+/* Bande blanche : tous les dossiers */
+.tools{display:grid;grid-template-columns:2fr 1fr auto auto;gap:12px;margin:20px 0}
+table{width:100%;border-collapse:collapse}th,td{padding:14px 10px;text-align:left;vertical-align:middle}
+th{padding-block:10px;background:var(--leaf);font-size:15px;font-weight:600}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{border-bottom:1px solid var(--line)}td.num,th.num{text-align:right}td.num~td.num{text-align:left}#none{padding:16px 10px;font-size:17px}
+td select{min-width:142px;font-weight:600}
+select[data-st=attente]{background-color:var(--sun);border-color:#b39a3c}select[data-st=accepte],select[data-st=regle]{background-color:var(--leaf);border-color:#6fa483}
+
+/* Bande verte : résumé et ajout, en cartes blanches */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px;align-items:start;background:var(--green)}
+.two>div{padding:28px;border-radius:var(--r);background:#fff}
+#sum{white-space:pre-wrap;background:var(--sun);border-radius:10px;padding:18px;margin:18px 0;overflow-wrap:anywhere}
+#add{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0;align-items:end}
+details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summary{cursor:pointer;font-weight:600;min-height:46px;padding:12px 0}details>*+*{margin-top:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border:2px solid var(--sun2);border-radius:10px;font-weight:600;width:max-content;max-width:90vw}
+
+@media(max-width:760px){#work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){td,th{padding-inline:7px}table{font-size:16px}}
+@media(max-width:720px){.band{padding-block:32px}.two>div,#msg{padding:18px}.figs{width:100%}
+#ses .row{display:grid;grid-template-columns:1fr 1fr}#ses label{grid-column:1/-1}#ses button{height:100%;padding-inline:8px}
+.tools{grid-template-columns:1fr 1fr}.tools label:first-child,.tools label:nth-child(2){grid-column:1/-1}
+.stack thead{display:none}.stack tr{display:grid;padding-block:14px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:5px 0 5px 7em;text-align:start!important}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--mute);font-size:15px}.stack td[data-t=devis]{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--green);color:#fff}
-header .mute{color:#c4dccb}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
-.figs{display:flex;flex-wrap:wrap;gap:12px 36px}.figs b{display:block;font-size:28px;line-height:1.15}.figs span{font-size:14px;color:#c4dccb}
-</style>
 <header class="band"><div class="top">
 <div><p class="mute"><span id="co"></span><span id="fic"> · données de démonstration fictives</span></p><h1 id="ttl">À relancer</h1></div>
 <div class="figs" id="figs"></div>
 </div></header>
 
-<style>
-#work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;background:var(--soft)}
-#todo{display:grid;gap:8px;align-content:start}
-#todo button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:left;padding:12px 16px;font-weight:400}
-#todo button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
-#todo button[aria-pressed=true] small{color:#dcebdf}
-#todo small{font-size:14px;color:var(--mute)}#todo .late{color:var(--hot);font-weight:600}
-#msg{display:grid;gap:12px;align-content:start}#txt{min-height:270px;resize:vertical;padding:16px}
-@media(max-width:760px){#work{grid-template-columns:minmax(0,1fr)}}
-</style>
-<style>
-#ses{padding-block:14px;border-bottom:1px solid var(--line)}#ses label{flex:0 1 215px}#ses .row{align-items:end}#ses .row+*{margin-top:10px}
-#new[hidden]{display:none}@media(max-width:640px){#ses .row:not([hidden]){display:grid;grid-template-columns:1fr 1fr}#ses label{grid-column:1/-1}#ses button{height:100%;padding-inline:8px}}button.warn{background:var(--clay);border-color:var(--clay);color:#fff}
-</style>
 <main>
 <section class="band" id="ses" aria-label="Sessions">
 <div class="row"><label>Session<select id="cur"></select></label>
@@ -64,12 +94,6 @@ header .mute{color:#c4dccb}
 <div id="msg"></div>
 </section>
 
-<style>
-.tools{display:grid;grid-template-columns:2fr 1fr auto auto;gap:10px;margin:16px 0}
-table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--mute);font-weight:600}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.num,th.num{text-align:right}td select{min-width:130px}
-@media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools label:first-child{grid-column:1/-1}}
-</style>
 <section class="band">
 <h2>Tous les dossiers</h2>
 <div class="tools">
@@ -82,13 +106,6 @@ td.num,th.num{text-align:right}td select{min-width:130px}
 <p class="mute" id="none" hidden>Aucun dossier ne correspond.</p>
 </section>
 
-<style>
-#add{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0;align-items:end}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px;background:var(--soft)}
-summary{cursor:pointer;font-weight:600;min-height:44px;padding:10px 0}details>*+*{margin-top:12px}
-#sum{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;font-weight:600;width:max-content;max-width:90vw}
-</style>
 <section class="band two">
 <div><h2>Résumé du lundi</h2><div id="sum"></div><button id="cpsum" class="go">Copier le résumé</button></div>
 <div><h2>Ajouter un dossier</h2>
@@ -171,7 +188,7 @@ return`Bonjour,\n\nFactures en retard à relancer : ${f.length} (${chf(total(f))
 const rows=()=>{const q=$('q').value.toLowerCase(),f=$('f').value,l=S.list.filter(x=>(x.c+' '+x.o).toLowerCase().includes(q)&&(!f||(f==='ouvert'?open(x):x.t===f)));
 $('none').hidden=l.length>0;
 $('rows').innerHTML=l.map(x=>{const o=x.t==='devis'?[['attente','En attente'],['accepte','Accepté'],['refuse','Refusé']]:[['attente','À payer'],['regle','Payée']];
-return`<tr><td data-l="Client"><b>${esc(x.c)}</b><br><span class="mute">${esc(x.o)}</span></td><td data-l="Type">${x.t==='devis'?'Devis':'Facture'}</td><td data-l="Montant" class="num">${chf(x.m)}</td><td data-l="Envoyé" class="num">${fr(x.d)}</td><td data-l="Échéance" class="num">${x.t==='facture'?fr(due(x)):''}</td><td data-l="Statut"><select id="st-${x.id}" data-id="${x.id}" aria-label="Statut de ${esc(x.c)}">${o.map(([v,n])=>`<option value="${v}"${v===x.st?' selected':''}>${n}</option>`).join('')}</select>${x.st==='accepte'?`<button data-bill="${x.id}" style="margin-top:6px">Facturer</button>`:''}</td></tr>`}).join('')};
+return`<tr><td data-l="Client"><b>${esc(x.c)}</b><br><span class="mute">${esc(x.o)}</span></td><td data-l="Type">${x.t==='devis'?'Devis':'Facture'}</td><td data-l="Montant" class="num">${chf(x.m)}</td><td data-l="Envoyé" class="num">${fr(x.d)}</td><td data-l="Échéance" data-t="${x.t}" class="num">${x.t==='facture'?fr(due(x)):''}</td><td data-l="Statut"><select id="st-${x.id}" data-id="${x.id}" data-st="${x.st}" aria-label="Statut de ${esc(x.c)}">${o.map(([v,n])=>`<option value="${v}"${v===x.st?' selected':''}>${n}</option>`).join('')}</select>${x.st==='accepte'?`<button data-bill="${x.id}" style="margin-top:6px">Facturer</button>`:''}</td></tr>`}).join('')};
 const draw=()=>{const t=todo();let x=t.find(y=>y.id===S.sel)||t[0];S.sel=x?x.id:null;
 const late=S.list.filter(y=>y.t==='facture'&&open(y)&&since(due(y))>0),dv=S.list.filter(y=>y.t==='devis'&&open(y));
 const seen={};$('cur').innerHTML=index().list.map(i=>{const k=seen[i.n]=(seen[i.n]||0)+1;return`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.n)}${k>1?` (${k})`:''}</option>`}).join('');
