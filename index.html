@@ -46,6 +46,13 @@ header{background:var(--green);color:#fff}header .mute{color:#dcefe2}
 #demo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:16px;background:var(--leaf)}
 #ses label{flex:0 1 200px}#ses .row{align-items:end}#ses .row+*{margin-top:14px}#ses button{padding-inline:14px}
 
+/* Onglets */
+#tabs{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:10px max(20px,calc((100vw - 1180px)/2));background:#fff;border-bottom:1px solid var(--line)}
+#tabs button{border-color:transparent;padding-inline:20px;white-space:nowrap}
+#tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:#fff}
+#n-rel:not(:empty){display:inline-block;min-width:1.6em;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--sun2);color:var(--ink);font-size:14px}
+[role=tabpanel]{min-height:60vh}#p-resume .two{min-height:60vh;align-content:start;grid-template-columns:minmax(0,720px);justify-content:center}
+
 /* Bande jaune : relances */
 #work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;background:var(--sun)}
 #work:has(#msg:empty){grid-template-columns:minmax(0,1fr)}#msg:empty{display:none}
@@ -82,8 +89,9 @@ details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summa
 #ses .row{display:grid;grid-template-columns:1fr 1fr}#ses label{grid-column:1/-1}#ses button{height:100%;padding-inline:8px}
 .tools{grid-template-columns:1fr 1fr}.tools label:first-child,.tools label:nth-child(2){grid-column:1/-1}
 .stack thead{display:none}.stack tr{display:grid;padding-block:14px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:5px 0 5px 7em;text-align:start!important}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--mute);font-size:15px}.stack td[data-t=devis]{display:none}}
-@media(max-width:480px){#add{grid-template-columns:1fr}#a-del{margin-left:0}}
-@media print{header,#demo,#ses,#work,.tools,.two,.hd button,#rows button{display:none!important}}
+@media(max-width:520px){header.band{padding-block:20px}.figs{display:grid;grid-template-columns:repeat(3,auto);gap:8px}.figs div{padding:8px 10px}.figs b{font-size:18px}.figs span{display:block;font-size:13px;line-height:1.3;white-space:normal}}
+@media(max-width:480px){#tabs{padding-inline:8px;gap:2px}#tabs button{flex:1 1 auto;padding-inline:4px;font-size:15px}#add{grid-template-columns:1fr}#a-del{margin-left:0}}
+@media print{#tabs,header,#demo,#ses,#work,.tools,.two,.hd button,#rows button{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -93,13 +101,22 @@ details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summa
 <div class="figs" id="figs"></div>
 </div></header>
 
+<nav id="tabs" role="tablist" aria-label="Rubriques">
+<button role="tab" id="t-relances" aria-controls="p-relances">Relances <span id="n-rel"></span></button>
+<button role="tab" id="t-dossiers" aria-controls="p-dossiers">Dossiers</button>
+<button role="tab" id="t-resume" aria-controls="p-resume">Résumé</button>
+<button role="tab" id="t-reglages" aria-controls="p-reglages">Réglages</button>
+</nav>
 <main>
 <div class="band" id="demo" hidden><p>Vous regardez un exemple, avec des clients fictifs.</p><button id="go" class="go">Commencer avec mes dossiers</button></div>
+<div role="tabpanel" id="p-relances" aria-labelledby="t-relances">
 <section class="band" id="work">
 <div id="todo" aria-label="Dossiers à relancer"></div>
 <div id="msg"></div>
 </section>
+</div>
 
+<div role="tabpanel" id="p-dossiers" aria-labelledby="t-dossiers">
 <section class="band">
 <div class="hd"><h2>Tous les dossiers</h2><button id="a-new" class="go">Ajouter un dossier</button></div>
 <div class="tools">
@@ -111,9 +128,16 @@ details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summa
 <table class="stack"><thead><tr><th>Client</th><th>Type</th><th class="num">Montant</th><th>Envoyé</th><th>Échéance</th><th>Statut</th><th><span hidden>Actions</span></th></tr></thead><tbody id="rows"></tbody></table>
 <p class="mute" id="none" hidden>Aucun dossier ne correspond.</p>
 </section>
+</div>
 
+<div role="tabpanel" id="p-resume" aria-labelledby="t-resume">
 <section class="band two">
 <div><h2>Résumé du lundi</h2><div id="sum"></div><button id="cpsum" class="go">Copier le résumé</button></div>
+</section>
+</div>
+
+<div role="tabpanel" id="p-reglages" aria-labelledby="t-reglages">
+<section class="band two">
 <div><h2>Outils et réglages</h2>
 <details style="margin-top:14px"><summary>Coller des lignes depuis Excel</summary>
 <p class="mute">Une ligne par dossier, dans cet ordre : client, travaux, devis ou facture, montant, date (jj.mm.aaaa). Vous pouvez ajouter ensuite le numéro, l'e-mail et le téléphone. Copiez les cellules telles quelles.</p>
@@ -139,6 +163,7 @@ details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summa
 <p id="bak"></p>
 <p class="mute">Vos dossiers restent dans ce navigateur : aucun n'est envoyé à un serveur, et vider le navigateur les efface. Le fichier sert de copie de sauvegarde ou à changer d'appareil. Chaque session a ses propres dossiers et réglages.</p>
 </section>
+</div>
 </main>
 <dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">Nouveau dossier</h2>
 <form id="add">
@@ -229,6 +254,7 @@ const draw=()=>{const t=todo();let x=t.find(y=>y.id===S.sel)||t[0];S.sel=x?x.id:
 const late=S.list.filter(y=>y.t==='facture'&&open(y)&&since(due(y))>0),dv=S.list.filter(y=>y.t==='devis'&&open(y));
 const won=S.list.filter(y=>y.dv||y.st==='accepte').length,no=S.list.filter(y=>y.st==='refuse').length;
 const seen={};$('cur').innerHTML=index().list.map(i=>{const k=seen[i.n]=(seen[i.n]||0)+1;return`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.n)}${k>1?` (${k})`:''}</option>`}).join('');
+$('n-rel').textContent=t.length||'';
 $('fic').hidden=$('demo').hidden=!S.demo;
 const sv=(index().list.find(i=>i.id===cur)||{}).b,due2=!S.demo&&S.list.length>0&&(!sv||since(sv)>=14);$('bak').className=due2?'due':'mute';$('bak').textContent=sv?`Dernière copie de sauvegarde : ${fr(sv)}.`+(due2?' Pensez à en enregistrer une nouvelle.':''):due2?'Vos dossiers n’ont pas encore de copie de sauvegarde. Enregistrez un fichier pour ne rien perdre.':'Aucune copie de sauvegarde pour le moment.';
 $('wipe').disabled=!S.list.length;$('wipe').style.opacity=S.list.length?1:.5;$('none').textContent=S.list.length?'Aucun dossier ne correspond.':'Aucun dossier pour le moment.';
@@ -246,12 +272,18 @@ rows()};
 const nid=()=>Math.max(0,...S.list.map(x=>x.id))+1;
 const amount=s=>{s=String(s).replace(/CHF|[\s'’]/gi,'');if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');else s=s.replace(/,/g,'');return s&&+s>0?+s:null};
 const date=s=>{const m=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(s.trim());const v=m?`${m[3]}-${pad(m[2])}-${pad(m[1])}`:s.trim();if(!/^\d{4}-\d\d-\d\d$/.test(v))return null;return plus(v,0)===v?v:null};
+// Onglets : l'adresse (#dossiers...) suit l'onglet, le bouton Retour du navigateur fonctionne
+const TABS=['relances','dossiers','resume','reglages'];
+const tab=()=>{const n=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'relances';for(const k of TABS){const on=k===n;$('p-'+k).hidden=!on;$('t-'+k).setAttribute('aria-selected',on);$('t-'+k).tabIndex=on?0:-1}};
+$('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b){location.hash=b.id.slice(2);tab();const y=$('tabs').offsetTop;if(scrollY>y)scrollTo(0,y)}};
+$('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=TABS.findIndex(k=>$('t-'+k)===document.activeElement);if(i<0)return;const b=$('t-'+TABS[(i+d+4)%4]);b.focus();b.click()};
+addEventListener('hashchange',tab);tab();
 // Fiche : même formulaire pour ajouter et modifier
 let edit=null;const form=x=>{edit=x?x.id:null;$('dlg-t').textContent=x?'Modifier le dossier':'Nouveau dossier';$('a-del').hidden=!x;for(const[i,k]of[['a-c','c'],['a-o','o'],['a-no','no'],['a-m','m'],['a-em','em'],['a-tel','tel'],['a-nt','nt']])$(i).value=x?x[k]??'':'';$('a-m').setCustomValidity('');$('a-t').value=x?x.t:'devis';$('a-d').value=x?x.d:today();$('dlg').showModal()};
 $('a-new').onclick=()=>form();$('a-x').onclick=()=>$('dlg').close();$('a-m').oninput=e=>e.target.setCustomValidity('');
 $('msg').onclick=e=>{const id=+e.target.dataset.ed;if(id)form(S.list.find(x=>x.id===id))};
 $('a-del').onclick=()=>{const id=edit;$('dlg').close();act(()=>{S.list=S.list.filter(x=>x.id!==id);delete draft[id]},'Dossier supprimé. « Annuler » permet de revenir en arrière')};
-$('go').onclick=()=>{create(blank());scrollTo(0,0);toast('Votre session est prête')};
+$('go').onclick=()=>{create(blank());location.hash='relances';scrollTo(0,0);toast('Votre session est prête')};
 $('todo').onclick=e=>{if(e.target.closest('[data-add]'))return form();const b=e.target.closest('[data-sel]');if(b){S.sel=+b.dataset.sel;draw()}};
 $('rows').onchange=e=>{const id=+e.target.dataset.id,v=e.target.value;if(id)act(()=>S.list.find(x=>x.id===id).st=v,'Statut mis à jour')};
 $('rows').onclick=e=>{const ed=+e.target.dataset.ed;if(ed)return form(S.list.find(x=>x.id===ed));const id=+e.target.dataset.bill;if(id)act(()=>{const x=S.list.find(y=>y.id===id);Object.assign(x,{t:'facture',st:'attente',d:today(),r:[],dv:1,no:''});delete draft[id]},'Facture créée à la date du jour')};
@@ -267,7 +299,7 @@ $('s-n').onchange=e=>act(()=>{S.set.n=e.target.value.trim()||'Mon entreprise';dr
 for(const[k,i]of[['d','s-d'],['p','s-p'],['r','s-r']])$(i).onchange=e=>act(()=>{S.set[k]=Math.min(+e.target.max,Math.max(1,Math.round(+e.target.value)||S.set[k]||7));draft={}});
 $('s-s').onchange=e=>act(()=>{S.set.s=e.target.value.trim();draft={}});
 $('s-i').onchange=e=>{const t=e.target.value.trim(),v=iban(t);if(t&&!v){toast('IBAN non valable : vérifiez les chiffres, il n’a pas été enregistré');return}act(()=>{S.set.i=v||'';draft={}},v?'IBAN enregistré':'IBAN retiré')};
-$('reset').onclick=()=>{create(demo());scrollTo(0,0);toast('Démonstration ouverte dans une session à part')};
+$('reset').onclick=()=>{create(demo());location.hash='relances';scrollTo(0,0);toast('Démonstration ouverte dans une session à part')};
 twice($('wipe'),'Confirmer : tout effacer',()=>act(()=>{if(S.demo)S.set.n='Mon entreprise';S.demo=false;S.list=[];S.sel=null;draft={}},'Tout est effacé. « Annuler » permet de revenir en arrière'));
 twice($('s-del'),'Confirmer la suppression',()=>{const i=index();i.list=i.list.filter(x=>x.id!==cur);setIndex(i);try{localStorage.removeItem(key(cur))}catch(e){}
 const n=i.list.find(x=>valid(read(key(x.id))));if(n)show(n.id,read(key(n.id)));else create(blank());toast('Session supprimée')});

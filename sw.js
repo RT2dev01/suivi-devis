@@ -1,5 +1,5 @@
 // Hors connexion : le réseau d'abord (toujours la dernière version), sinon la copie gardée
-const CACHE = 'suivi-devis-v2';
+const CACHE = 'suivi-devis-v3';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/figtree-latin-wght-normal.woff2', 'fonts/figtree-latin-ext-wght-normal.woff2'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 // Le nom est préfixé : d'autres applications du même domaine ont leurs propres copies
