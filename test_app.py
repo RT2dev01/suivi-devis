@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 PAGE = (Path(__file__).resolve().parent / "index.html").as_uri()
 
@@ -59,11 +59,12 @@ with sync_playwright() as p:
     page.click("#s-new")
     page.fill("#n-n", "Menuiserie Été")
     page.click("#new button")
+    page.click("#a-new")
     page.fill("#a-c", "Client B")
     page.fill("#a-o", "Porte")
     page.fill("#a-m", "900")
     page.fill("#a-d", "2026-01-05")
-    page.click("#add button")
+    page.click("#add button.go")
     assert "Menuiserie Été" in page.input_value("#txt")
     page.select_option("#cur", label="Mon entreprise")
     assert page.locator("#rows tr").count() == 0
@@ -107,6 +108,70 @@ with sync_playwright() as p:
     # Pas de défilement horizontal sur téléphone
     page.set_viewport_size({"width": 375, "height": 800})
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
+
+    # Fiche : contact, numéro, modification, suppression
+    page.set_viewport_size({"width": 1100, "height": 900})
+    assert page.is_hidden("#demo")
+    page.click("[data-add]")
+    page.fill("#a-c", "Mme Test & Co")
+    page.fill("#a-o", "Porte")
+    page.fill("#a-m", "abc")
+    page.click("#add button.go")
+    assert page.locator("#dlg[open]").count() == 1  # montant refusé
+    page.fill("#a-m", "1'250.50")
+    page.select_option("#a-t", "facture")
+    page.fill("#a-d", "2026-01-05")
+    page.fill("#a-no", "F-7")
+    page.fill("#a-em", "test@example.com")
+    page.fill("#a-tel", "079 000 00 00")
+    page.click("#add button.go")
+    assert "facture n° F-7 du 05.01.2026" in page.input_value("#txt")
+    assert page.get_attribute("#ml", "href").startswith("mailto:test@example.com?subject=Facture%20n%C2%B0%20F-7")
+    assert page.get_attribute("#wa", "href").startswith("https://wa.me/41790000000?text=Bonjour")
+    page.fill("#txt", "Texte & modifié ?")
+    assert page.get_attribute("#ml", "href").endswith("body=Texte%20%26%20modifi%C3%A9%20%3F")
+    assert "due" in page.get_attribute("#bak", "class")
+    page.click("#rows [data-ed]")
+    page.fill("#a-m", "900")
+    page.click("#add button.go")
+    assert "CHF 900" in page.input_value("#txt")
+    page.click("#rows [data-ed]")
+    page.click("#a-del")
+    assert page.locator("#rows tr").count() == 0
+    page.click("#undo")
+    assert page.locator("#rows tr").count() == 1
+
+    # IBAN : un chiffre faux est refusé, un bon apparaît dans le rappel
+    page.click("#cfg summary")
+    page.fill("#s-i", "CH93 0076 2011 6238 5295 8")
+    page.locator("#s-i").blur()
+    assert "IBAN" not in page.input_value("#txt")
+    page.fill("#s-i", "CH9300762011623852957")
+    page.locator("#s-i").blur()
+    assert "CH93 0076 2011 6238 5295 7" in page.input_value("#txt")
+
+    # Sauvegarde et export : les nouveaux champs survivent, les formules sont neutralisées
+    with page.expect_download() as d:
+        page.click("#s-out")
+    assert "due" not in page.get_attribute("#bak", "class")
+    page.set_input_files("#s-file", d.value.path())
+    expect(page.locator("#cur option")).to_have_count(2)
+    assert "F-7" in page.input_value("#txt") and "CH93" in page.input_value("#txt")
+    page.click("text=Coller des lignes")
+    page.fill("#paste", "=1+1;Haie;devis;500;01.10.2026;D-9;a@example.com;+41 79 000 00 00")
+    page.click("#imp")
+    page.click("text=Exporter pour Excel")
+    with page.expect_download() as d:
+        page.click("#csv")
+    csv = Path(d.value.path()).read_text(encoding="utf-8-sig")
+    assert '"\'=1+1";"Haie"' in csv and '"D-9";"a@example.com";"+41 79 000 00 00"' in csv
+
+    # La démonstration s'ouvre à part, sans toucher aux dossiers de l'utilisateur
+    page.click("#reset")
+    assert page.is_visible("#demo") and page.locator("#rows tr").count() == 11
+    assert page.locator("#cur option").count() == 3
+    page.click("#go")
+    assert page.inner_text("#ttl") == "Aucun dossier"
 
     assert not errors, errors
     browser.close()

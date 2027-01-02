@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Suivi devis et factures</title>
 <meta name="claude:search" content="Bêta d'un outil de suivi des devis et factures pour artisan, avec les données d'un paysagiste fictif. On y voit qui relancer, on copie une relance déjà rédigée, on change le statut des dossiers, on ajoute ou colle des lignes et on copie un résumé hebdomadaire. Vert, jaune pastel et blanc. Aussi : relance de factures, mini CRM, tableau de bord artisan.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline' 'self';font-src 'self';img-src 'self' data:;manifest-src 'self';worker-src 'self';connect-src 'self';base-uri 'none';form-action 'none'">
+<meta name="description" content="Voyez en un coup d'œil quels devis et factures relancer, avec le message déjà rédigé. Pour artisans et petites entreprises suisses.">
+<meta name="theme-color" content="#1b5a3c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-wght-normal.woff2) format('woff2');unicode-range:U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+D, U+20, U+A0, U+100-113, U+116-127, U+12A-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-161, U+164-165, U+16A-17E, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD, U+300-304, U+306-308, U+30A-30C, U+326-328, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9}
 :root{color-scheme:light;--bg:#fff;--ink:#14291d;--mute:#4b6054;--line:#cfdcd3;--field:#8fa597;--green:#1b5a3c;--deep:#134630;--leaf:#dff0e3;--sun:#fff6cf;--sun2:#ffe99a;--clay:#b23a12;--r:14px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -17,10 +22,11 @@ h1,h2{margin:0;line-height:1.12;font-weight:700;letter-spacing:-.015em;text-wrap
 
 /* Boutons et champs */
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:46px;padding:8px 18px;border:1px solid var(--field);border-radius:10px;background:var(--bg);font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
-button:hover:not(:disabled){background:var(--leaf);border-color:var(--green)}
+button,a.btn{min-height:46px;padding:8px 18px;border:1px solid var(--field);border-radius:10px;background:var(--bg);font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+button:hover:not(:disabled),a.btn:hover{background:var(--leaf);border-color:var(--green)}
 button:disabled{cursor:default}
-button.go{background:var(--green);border-color:var(--green);color:#fff}button.go:hover:not(:disabled){background:var(--deep)}
+button.go,a.go{background:var(--green);border-color:var(--green);color:#fff}button.go:hover:not(:disabled),a.go:hover{background:var(--deep)}
 button.warn,button.warn:hover:not(:disabled){background:var(--clay);border-color:var(--clay);color:#fff}
 input,select,textarea{width:100%;min-height:46px;padding:8px 14px;border:1px solid var(--field);border-radius:10px;background-color:var(--bg)}
 input::placeholder{color:var(--mute)}
@@ -35,8 +41,10 @@ header{background:var(--green);color:#fff}header .mute{color:#dcefe2}
 .figs{display:flex;flex-wrap:wrap;gap:12px}.figs div{flex:1 1 auto;padding:14px 20px;border-radius:var(--r);background:#fff;color:var(--ink)}.figs div:first-child{background:var(--sun2)}
 .figs b{display:block;font-size:30px;line-height:1.2}.figs span{font-size:15px;white-space:nowrap}
 
-/* Bande blanche : sessions */
-#ses{padding-block:22px}#ses label{flex:0 1 200px}#ses .row{align-items:end}#ses .row+*{margin-top:14px}#ses button{padding-inline:14px}
+/* Bande blanche : sessions et sauvegarde */
+#ses h2{margin-bottom:18px}#bak{font-size:16px}#bak.due{padding:12px 16px;border-radius:10px;background:var(--sun2);font-weight:600}
+#demo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:16px;background:var(--leaf)}
+#ses label{flex:0 1 200px}#ses .row{align-items:end}#ses .row+*{margin-top:14px}#ses button{padding-inline:14px}
 
 /* Bande jaune : relances */
 #work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;background:var(--sun)}
@@ -44,12 +52,14 @@ header{background:var(--green);color:#fff}header .mute{color:#dcefe2}
 #todo{display:grid;gap:10px;align-content:start}#todo>p{font-size:19px;text-wrap:pretty}
 #todo button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 18px;border-color:transparent;border-radius:var(--r);font-weight:400}
 #todo button:hover{border-color:var(--green);background:#fff}
-#todo button>:nth-child(even){text-align:right}#todo small{font-size:15px;color:var(--mute)}#todo .late{color:var(--clay);font-weight:600}
+#todo button>:nth-child(even){text-align:right}#todo small{font-size:15px;color:var(--mute)}#todo button.go{display:inline-flex;font-weight:600;text-align:center;border-radius:10px}#todo button.go:hover{background:var(--deep)}#todo .late{color:var(--clay);font-weight:600}
 #todo button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}#todo button[aria-pressed=true] small{color:#dcefe2}
 #msg{display:grid;gap:14px;align-content:start;padding:22px;border-radius:var(--r);background:#fff}#msg label{font-size:18px}
 #txt{min-height:340px;resize:vertical;padding:16px}
 
 /* Bande blanche : tous les dossiers */
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+#todo>div{display:grid;gap:16px;justify-items:start}#todo>div p{font-size:19px}.note{padding:10px 14px;border-radius:10px;background:var(--leaf);overflow-wrap:anywhere}
 .tools{display:grid;grid-template-columns:2fr 1fr auto auto;gap:12px;margin:20px 0}
 table{width:100%;border-collapse:collapse}th,td{padding:14px 10px;text-align:left;vertical-align:middle}
 th{padding-block:10px;background:var(--leaf);font-size:15px;font-weight:600}th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
@@ -61,16 +71,19 @@ select[data-st=attente]{background-color:var(--sun);border-color:#b39a3c}select[
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px;align-items:start;background:var(--green)}
 .two>div{padding:28px;border-radius:var(--r);background:#fff}
 #sum{white-space:pre-wrap;background:var(--sun);border-radius:10px;padding:18px;margin:18px 0;overflow-wrap:anywhere}
-#add{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0;align-items:end}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:28px;border:0;border-radius:var(--r);color:var(--ink)}dialog::backdrop{background:#0d2a1ccc}
+#add{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}#add .w{grid-column:1/-1}#add .row{margin-top:6px}#a-del{margin-left:auto}
 details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summary{cursor:pointer;font-weight:600;min-height:46px;padding:12px 0}details>*+*{margin-top:12px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border:2px solid var(--sun2);border-radius:10px;font-weight:600;width:max-content;max-width:90vw}
 
 @media(max-width:760px){#work{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){td,th{padding-inline:7px}table{font-size:16px}}
-@media(max-width:720px){.band{padding-block:32px}.two>div,#msg{padding:18px}.figs{width:100%}
+@media(max-width:720px){.band{padding-block:32px}.two>div,#msg,dialog{padding:18px}.figs{width:100%}
 #ses .row{display:grid;grid-template-columns:1fr 1fr}#ses label{grid-column:1/-1}#ses button{height:100%;padding-inline:8px}
 .tools{grid-template-columns:1fr 1fr}.tools label:first-child,.tools label:nth-child(2){grid-column:1/-1}
 .stack thead{display:none}.stack tr{display:grid;padding-block:14px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:5px 0 5px 7em;text-align:start!important}.stack td::before{content:attr(data-l);float:left;width:6.5em;margin-left:-7em;color:var(--mute);font-size:15px}.stack td[data-t=devis]{display:none}}
+@media(max-width:480px){#add{grid-template-columns:1fr}#a-del{margin-left:0}}
+@media print{header,#demo,#ses,#work,.tools,.two,.hd button,#rows button{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -81,50 +94,63 @@ details{border-top:1px solid var(--line)}details[open]{padding-bottom:18px}summa
 </div></header>
 
 <main>
-<section class="band" id="ses" aria-label="Sessions">
-<div class="row"><label>Session<select id="cur"></select></label>
-<button id="s-new" aria-expanded="false" aria-controls="new">Nouvelle session</button>
-<button id="s-out">Enregistrer dans un fichier</button><button id="s-in">Ouvrir un fichier</button><button id="s-del">Supprimer la session</button>
-<input id="s-file" type="file" accept=".json,application/json" aria-label="Fichier de session" hidden></div>
-<form id="new" class="row" hidden><label style="flex-basis:340px">Nom de l'entreprise ou de l'utilisateur<input id="n-n" maxlength="80" required></label><button class="go">Créer la session</button></form>
-<p class="mute">Chaque session a ses propres dossiers et réglages, enregistrés automatiquement dans ce navigateur. Le fichier sert de copie de sauvegarde ou à changer d'appareil.</p>
-</section>
+<div class="band" id="demo" hidden><p>Vous regardez un exemple, avec des clients fictifs.</p><button id="go" class="go">Commencer avec mes dossiers</button></div>
 <section class="band" id="work">
 <div id="todo" aria-label="Dossiers à relancer"></div>
 <div id="msg"></div>
 </section>
 
 <section class="band">
-<h2>Tous les dossiers</h2>
+<div class="hd"><h2>Tous les dossiers</h2><button id="a-new" class="go">Ajouter un dossier</button></div>
 <div class="tools">
-<label>Rechercher<input id="q" type="search" placeholder="Client ou travaux"></label>
+<label>Rechercher<input id="q" type="search" placeholder="Client, travaux ou numéro"></label>
 <label>Afficher<select id="f"><option value="">Tout</option><option value="devis">Devis</option><option value="facture">Factures</option><option value="ouvert">En attente</option></select></label>
 <button id="undo" style="align-self:end">Annuler</button>
 <button id="wipe" style="align-self:end">Tout effacer</button>
 </div>
-<table class="stack"><thead><tr><th>Client</th><th>Type</th><th class="num">Montant</th><th>Envoyé</th><th>Échéance</th><th>Statut</th></tr></thead><tbody id="rows"></tbody></table>
+<table class="stack"><thead><tr><th>Client</th><th>Type</th><th class="num">Montant</th><th>Envoyé</th><th>Échéance</th><th>Statut</th><th><span hidden>Actions</span></th></tr></thead><tbody id="rows"></tbody></table>
 <p class="mute" id="none" hidden>Aucun dossier ne correspond.</p>
 </section>
 
 <section class="band two">
 <div><h2>Résumé du lundi</h2><div id="sum"></div><button id="cpsum" class="go">Copier le résumé</button></div>
-<div><h2>Ajouter un dossier</h2>
-<form id="add">
-<label>Client<input id="a-c" required></label><label>Travaux<input id="a-o" required></label>
-<label>Type<select id="a-t"><option value="devis">Devis</option><option value="facture">Facture</option></select></label>
-<label>Montant (CHF)<input id="a-m" inputmode="decimal" required></label>
-<label>Envoyé le<input id="a-d" type="date"></label>
-<button class="go">Ajouter</button></form>
-<details><summary>Coller des lignes depuis Excel</summary>
-<p class="mute">Une ligne par dossier : client, travaux, devis ou facture, montant, date (jj.mm.aaaa). Copiez les cellules telles quelles.</p>
+<div><h2>Outils et réglages</h2>
+<details style="margin-top:14px"><summary>Coller des lignes depuis Excel</summary>
+<p class="mute">Une ligne par dossier, dans cet ordre : client, travaux, devis ou facture, montant, date (jj.mm.aaaa). Vous pouvez ajouter ensuite le numéro, l'e-mail et le téléphone. Copiez les cellules telles quelles.</p>
 <label>Lignes<textarea id="paste" rows="4"></textarea></label><button id="imp">Importer</button></details>
-<details><summary>Réglages</summary>
-<label>Nom de l'entreprise<input id="s-n"></label>
+<details><summary>Exporter pour Excel</summary>
+<p class="mute">Tous les dossiers de la session, avec leur statut et leurs relances, par exemple pour votre fiduciaire.</p><button id="csv">Télécharger le tableau (CSV)</button></details>
+<details id="cfg"><summary>Réglages</summary>
+<label>Nom de l'entreprise<input id="s-n" maxlength="80"></label>
+<label>Coordonnées sous la signature<textarea id="s-s" rows="2" maxlength="300" placeholder="Téléphone, adresse, site"></textarea></label>
+<label>IBAN, ajouté aux rappels de facture<input id="s-i" maxlength="42" placeholder="CH.. .... .... .... .... ." autocomplete="off" spellcheck="false"></label>
 <label>Relancer un devis après (jours)<input id="s-d" type="number" min="1" max="90"></label>
 <label>Délai de paiement des factures (jours)<input id="s-p" type="number" min="1" max="120"></label>
-<button id="reset">Recharger la démonstration</button></details>
+<label>Attendre entre deux relances (jours)<input id="s-r" type="number" min="1" max="60"></label>
+<button id="reset">Ouvrir la démonstration</button></details>
 </div></section>
+<section class="band" id="ses" aria-label="Sessions">
+<h2>Sessions et sauvegarde</h2>
+<div class="row"><label>Session<select id="cur"></select></label>
+<button id="s-new" aria-expanded="false" aria-controls="new">Nouvelle session</button>
+<button id="s-out">Enregistrer dans un fichier</button><button id="s-in">Ouvrir un fichier</button><button id="s-del">Supprimer la session</button>
+<input id="s-file" type="file" accept=".json,application/json" aria-label="Fichier de session" hidden></div>
+<form id="new" class="row" hidden><label style="flex-basis:340px">Nom de l'entreprise ou de l'utilisateur<input id="n-n" maxlength="80" required></label><button class="go">Créer la session</button></form>
+<p id="bak"></p>
+<p class="mute">Vos dossiers restent dans ce navigateur : aucun n'est envoyé à un serveur, et vider le navigateur les efface. Le fichier sert de copie de sauvegarde ou à changer d'appareil. Chaque session a ses propres dossiers et réglages.</p>
+</section>
 </main>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">Nouveau dossier</h2>
+<form id="add">
+<label>Client<input id="a-c" maxlength="300" required></label><label>Travaux<input id="a-o" maxlength="300" required></label>
+<label>Type<select id="a-t"><option value="devis">Devis</option><option value="facture">Facture</option></select></label>
+<label>Numéro (facultatif)<input id="a-no" maxlength="40"></label>
+<label>Montant (CHF)<input id="a-m" inputmode="decimal" required></label>
+<label>Envoyé le<input id="a-d" type="date" required></label>
+<label>E-mail (facultatif)<input id="a-em" type="email" maxlength="200"></label>
+<label>Téléphone (facultatif)<input id="a-tel" type="tel" maxlength="40"></label>
+<label class="w">Note pour vous, jamais envoyée (facultatif)<textarea id="a-nt" rows="2" maxlength="300"></textarea></label>
+<div class="row w"><button class="go">Enregistrer</button><button type="button" id="a-x">Fermer</button><button type="button" id="a-del">Supprimer le dossier</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -139,7 +165,7 @@ const since=s=>day(today())-day(s);
 const fr=s=>s.split('-').reverse().join('.');
 const chf=n=>'CHF '+(Math.round(n*100)/100).toFixed(n%1?2:0).replace(/\B(?=(\d{3})+(?!\d))/g,"'");
 const jours=n=>n+(n>1?' jours':' jour');
-const demo=()=>{const t=today(),x=(id,c,o,t2,m,ago,st,r)=>({id,c,o,t:t2,m,d:plus(t,-ago),st,r:r.map(n=>plus(t,-n))});return{
+const demo=()=>{const t=today(),x=(id,c,o,t2,m,ago,st,r)=>({id,c,o,t:t2,m,no:(t2==='devis'?'D-':'F-')+(100+id),em:`client${id}@example.com`,d:plus(t,-ago),st,r:r.map(n=>plus(t,-n))});return{
 demo:true,set:{n:'Jardins du Vallon',d:7,p:30},sel:null,list:[
 x(1,'Mme Rochat','Taille de haies et évacuation','facture',1840,52,'attente',[12]),
 x(2,'M. Delacrétaz','Pose de gazon, 120 m²','facture',4260,41,'attente',[]),
@@ -156,13 +182,14 @@ let S,past=[],draft={};
 const due=x=>x.t==='facture'?plus(x.d,S.set.p):null;
 const open=x=>x.st==='attente';
 const last=x=>x.r.length?x.r[x.r.length-1]:null;
-const need=x=>{if(!open(x))return 0;if(last(x)&&since(last(x))<7)return 0;return x.t==='devis'?since(x.d)>=S.set.d:since(due(x))>0};
+const gap=()=>S.set.r||7;
+const need=x=>{if(!open(x))return 0;if(last(x)&&since(last(x))<gap())return 0;return x.t==='devis'?since(x.d)>=S.set.d:since(due(x))>0};
 const todo=()=>S.list.filter(need).sort((a,b)=>(a.t<b.t)-(a.t>b.t)||(a.t==='facture'?since(due(b))-since(due(a)):b.m-a.m));
 const total=l=>l.reduce((n,x)=>n+x.m,0);
-const letter=x=>{const n=x.r.length,m=chf(x.m),sign='\n\nMeilleures salutations,\n'+S.set.n;
-if(x.t==='devis')return`Bonjour ${x.c},\n\n`+(n?`Je me permets de revenir vers vous au sujet du devis du ${fr(x.d)} (${x.o}, ${m}).\n\nSouhaitez-vous aller de l'avant, ou préférez-vous que je classe le dossier ? Une réponse en un mot me suffit pour organiser le planning.`:`Avez-vous pu regarder le devis envoyé le ${fr(x.d)} (${x.o}, ${m}) ?\n\nSi un point n'est pas clair ou si vous souhaitez adapter les travaux, répondez simplement à ce message.`)+sign;
+const letter=x=>{const n=x.r.length,m=chf(x.m),nr=x.no?` n° ${x.no}`:'',sign='\n\nMeilleures salutations,\n'+S.set.n+(S.set.s?'\n'+S.set.s:''),pay=S.set.i?`\n\nPaiement sur l'IBAN ${S.set.i}, au nom de ${S.set.n}.`:'';
+if(x.t==='devis')return`Bonjour ${x.c},\n\n`+(n?`Je me permets de revenir vers vous au sujet du devis${nr} du ${fr(x.d)} (${x.o}, ${m}).\n\nSouhaitez-vous aller de l'avant, ou préférez-vous que je classe le dossier ? Une réponse en un mot me suffit pour organiser le planning.`:`Avez-vous pu regarder le devis${nr} envoyé le ${fr(x.d)} (${x.o}, ${m}) ?\n\nSi un point n'est pas clair ou si vous souhaitez adapter les travaux, répondez simplement à ce message.`)+sign;
 const e=fr(due(x));
-return`Bonjour ${x.c},\n\n`+(n===0?`Sauf erreur de ma part, la facture du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}, est encore ouverte.\n\nPouvez-vous vérifier de votre côté ? Si le paiement vient de partir, merci de ne pas tenir compte de ce message.`:n===1?`Malgré mon premier rappel, je n'ai pas encore reçu le paiement de la facture du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}.\n\nMerci de la régler dans les 10 jours. En cas de difficulté, écrivez-moi et nous trouverons une solution.`:`La facture du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}, reste impayée après ${n} rappels.\n\nMerci de la régler d'ici au ${fr(plus(today(),10))}, ou de me proposer un échéancier par écrit avant cette date.`)+sign};
+return`Bonjour ${x.c},\n\n`+(n===0?`Sauf erreur de ma part, la facture${nr} du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}, est encore ouverte.\n\nPouvez-vous vérifier de votre côté ? Si le paiement vient de partir, merci de ne pas tenir compte de ce message.`:n===1?`Malgré mon premier rappel, je n'ai pas encore reçu le paiement de la facture${nr} du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}.\n\nMerci de la régler dans les 10 jours. En cas de difficulté, écrivez-moi et nous trouverons une solution.`:`La facture${nr} du ${fr(x.d)} (${x.o}, ${m}), échue le ${e}, reste impayée après ${n} rappels.\n\nMerci de la régler d'ici au ${fr(plus(today(),10))}, ou de me proposer un échéancier par écrit avant cette date.`)+pay+sign};
 // Sessions : un index (nom de chaque session, session ouverte) et une clé de stockage par session
 const IDX='suivi-devis-sessions',key=id=>id==='1'?KEY:KEY+'-'+id;let cur='1',mem={cur:'1',list:[]};
 const blank=n=>({set:{n:n||'Mon entreprise',d:7,p:30},sel:null,list:[]});
@@ -177,7 +204,16 @@ const valid=s=>s&&Array.isArray(s.list)&&s.set;
 // Un fichier ouvert vient de l'extérieur : on ne garde que les champs connus, dans le bon format
 const clean=s=>{if(!valid(s))return null;const txt=v=>String(v??'').slice(0,300),n=(v,d,max)=>Math.min(max,Math.max(1,Math.round(+v)||d)),isDate=v=>typeof v==='string'&&date(v)===v;
 const list=s.list.filter(x=>x&&x.c&&['devis','facture'].includes(x.t)&&Number.isFinite(+x.m)&&+x.m>0&&isDate(x.d));
-return{lost:s.list.length-list.length,s:{demo:s.demo===true,set:{n:txt(s.set.n).trim()||'Mon entreprise',d:n(s.set.d,7,90),p:n(s.set.p,30,120)},sel:null,list:list.map((x,i)=>({id:i+1,c:txt(x.c),o:txt(x.o),t:x.t,m:+x.m,d:x.d,st:(x.t==='devis'?['attente','accepte','refuse']:['attente','regle']).includes(x.st)?x.st:'attente',r:Array.isArray(x.r)?x.r.filter(isDate):[]}))}}};
+return{lost:s.list.length-list.length,s:{demo:s.demo===true,set:{n:txt(s.set.n).trim()||'Mon entreprise',d:n(s.set.d,7,90),p:n(s.set.p,30,120),r:n(s.set.r,7,60),s:txt(s.set.s).trim(),i:iban(s.set.i)||''},sel:null,list:list.map((x,i)=>({...extra(x),...(x.dv?{dv:1}:{}),id:i+1,c:txt(x.c),o:txt(x.o),t:x.t,m:+x.m,d:x.d,st:(x.t==='devis'?['attente','accepte','refuse']:['attente','regle']).includes(x.st)?x.st:'attente',r:Array.isArray(x.r)?x.r.filter(isDate):[]}))}}};
+// Contact : e-mail et téléphone suisses (079... devient 4179...)
+const tel=v=>{const d=String(v||'').replace(/\(0\)/g,'').replace(/[^\d+]/g,'');return d.startsWith('+')?d.slice(1):d.startsWith('00')?d.slice(2):d.startsWith('0')?'41'+d.slice(1):d};
+const iban=v=>{const t=String(v||'').replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t)||/^(CH|LI)/.test(t)&&t.length!==21)return null;let r=0;for(const c of t.slice(4)+t.slice(0,4))for(const k of String(parseInt(c,36)))r=(r*10+ +k)%97;return r===1?t.replace(/(.{4})(?=.)/g,'$1 '):null};
+const mail=v=>/^[^\s@<>?&,;:"]+@[^\s@<>?&,;:"]+\.[^\s@<>?&,;:"]+$/.test(v)?v:'';
+const extra=x=>{const o={},t=(k,n)=>{const v=String(x[k]??'').trim().slice(0,n);if(v)o[k]=v};t('no',40);t('tel',40);t('nt',300);const e=mail(String(x.em??'').trim().slice(0,200));if(e)o.em=e;return o};
+const links=x=>{const t=$('txt').value,a=$('ml'),w=$('wa');if(a)a.href='mailto:'+encodeURIComponent(x.em).replace('%40','@')+'?subject='+encodeURIComponent((x.t==='devis'?'Devis':x.r.length?'Rappel : facture':'Facture')+(x.no?' n° '+x.no:'')+', '+x.o)+'&body='+encodeURIComponent(t.replace(/\n/g,'\r\n'));if(w)w.href='https://wa.me/'+tel(x.tel)+'?text='+encodeURIComponent(t)};
+const down=(text,type,ext)=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));
+a.href=u;a.download='suivi-'+(S.set.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'session')+'-'+today()+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)};
+const backed=()=>{const i=index(),e=i.list.find(x=>x.id===cur);if(e){e.b=today();setIndex(i);draw()}};
 // Action destructive : le premier clic demande confirmation, le second exécute
 const twice=(b,ask,fn)=>{const say=b.textContent;let t;const off=()=>{clearTimeout(t);t=0;b.textContent=say;b.classList.remove('warn')};b.onblur=off;b.onclick=()=>{if(t){off();fn()}else{b.textContent=ask;b.classList.add('warn');t=setTimeout(off,5000)}}};
 const act=(fn,say)=>{past.push(JSON.stringify(S));if(past.length>30)past.shift();fn();save();draw();if(say)toast(say)};
@@ -185,55 +221,70 @@ let tm;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTim
 const copy=(s,ok)=>{const no=()=>toast('Copie refusée : sélectionnez le texte à la main');try{navigator.clipboard.writeText(s).then(()=>toast(ok),no)}catch(e){no()}};
 const summary=()=>{const t=todo(),f=t.filter(x=>x.t==='facture'),d=t.filter(x=>x.t==='devis'),l=x=>`- ${x.c}, ${chf(x.m)}`;
 return`Bonjour,\n\nFactures en retard à relancer : ${f.length} (${chf(total(f))})\n${f.map(x=>l(x)+`, ${jours(since(due(x)))} de retard`).join('\n')||'- aucune'}\n\nDevis sans réponse à relancer : ${d.length} (${chf(total(d))})\n${d.map(x=>l(x)+`, envoyé il y a ${jours(since(x.d))}`).join('\n')||'- aucun'}\n\nLes messages de relance sont prêts à être copiés.`};
-const rows=()=>{const q=$('q').value.toLowerCase(),f=$('f').value,l=S.list.filter(x=>(x.c+' '+x.o).toLowerCase().includes(q)&&(!f||(f==='ouvert'?open(x):x.t===f)));
+const rows=()=>{const q=$('q').value.toLowerCase(),f=$('f').value,l=S.list.filter(x=>[x.c,x.o,x.no,x.nt].join(' ').toLowerCase().includes(q)&&(!f||(f==='ouvert'?open(x):x.t===f)));
 $('none').hidden=l.length>0;
 $('rows').innerHTML=l.map(x=>{const o=x.t==='devis'?[['attente','En attente'],['accepte','Accepté'],['refuse','Refusé']]:[['attente','À payer'],['regle','Payée']];
-return`<tr><td data-l="Client"><b>${esc(x.c)}</b><br><span class="mute">${esc(x.o)}</span></td><td data-l="Type">${x.t==='devis'?'Devis':'Facture'}</td><td data-l="Montant" class="num">${chf(x.m)}</td><td data-l="Envoyé" class="num">${fr(x.d)}</td><td data-l="Échéance" data-t="${x.t}" class="num">${x.t==='facture'?fr(due(x)):''}</td><td data-l="Statut"><select id="st-${x.id}" data-id="${x.id}" data-st="${x.st}" aria-label="Statut de ${esc(x.c)}">${o.map(([v,n])=>`<option value="${v}"${v===x.st?' selected':''}>${n}</option>`).join('')}</select>${x.st==='accepte'?`<button data-bill="${x.id}" style="margin-top:6px">Facturer</button>`:''}</td></tr>`}).join('')};
+return`<tr><td data-l="Client"><b>${esc(x.c)}</b><br><span class="mute">${esc(x.o)}${x.no?`, <span style="white-space:nowrap">n° ${esc(x.no)}</span>`:''}</span></td><td data-l="Type">${x.t==='devis'?'Devis':'Facture'}</td><td data-l="Montant" class="num">${chf(x.m)}</td><td data-l="Envoyé" class="num">${fr(x.d)}</td><td data-l="Échéance" data-t="${x.t}" class="num">${x.t==='facture'?fr(due(x)):''}</td><td data-l="Statut"><select id="st-${x.id}" data-id="${x.id}" data-st="${x.st}" aria-label="Statut de ${esc(x.c)}">${o.map(([v,n])=>`<option value="${v}"${v===x.st?' selected':''}>${n}</option>`).join('')}</select>${x.st==='accepte'?`<button data-bill="${x.id}" style="margin-top:6px">Facturer</button>`:''}</td><td><button data-ed="${x.id}" aria-label="Modifier ${esc(x.c)}">Modifier</button></td></tr>`}).join('')};
 const draw=()=>{const t=todo();let x=t.find(y=>y.id===S.sel)||t[0];S.sel=x?x.id:null;
 const late=S.list.filter(y=>y.t==='facture'&&open(y)&&since(due(y))>0),dv=S.list.filter(y=>y.t==='devis'&&open(y));
+const won=S.list.filter(y=>y.dv||y.st==='accepte').length,no=S.list.filter(y=>y.st==='refuse').length;
 const seen={};$('cur').innerHTML=index().list.map(i=>{const k=seen[i.n]=(seen[i.n]||0)+1;return`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.n)}${k>1?` (${k})`:''}</option>`}).join('');
-$('fic').hidden=!S.demo;$('wipe').disabled=!S.list.length;$('wipe').style.opacity=S.list.length?1:.5;$('none').textContent=S.list.length?'Aucun dossier ne correspond.':'Aucun dossier pour le moment.';
+$('fic').hidden=$('demo').hidden=!S.demo;
+const sv=(index().list.find(i=>i.id===cur)||{}).b,due2=!S.demo&&S.list.length>0&&(!sv||since(sv)>=14);$('bak').className=due2?'due':'mute';$('bak').textContent=sv?`Dernière copie de sauvegarde : ${fr(sv)}.`+(due2?' Pensez à en enregistrer une nouvelle.':''):due2?'Vos dossiers n’ont pas encore de copie de sauvegarde. Enregistrez un fichier pour ne rien perdre.':'Aucune copie de sauvegarde pour le moment.';
+$('wipe').disabled=!S.list.length;$('wipe').style.opacity=S.list.length?1:.5;$('none').textContent=S.list.length?'Aucun dossier ne correspond.':'Aucun dossier pour le moment.';
 $('co').textContent=S.set.n;$('ttl').textContent=t.length?`${t.length} ${t.length>1?'dossiers':'dossier'} à relancer`:S.list.length?'Tout est à jour':'Aucun dossier';
-$('figs').innerHTML=`<div><b class="num">${chf(total(late))}</b><span>factures en retard</span></div><div><b class="num">${chf(total(dv))}</b><span>devis en attente</span></div>`;
-$('todo').innerHTML=t.map(y=>`<button data-sel="${y.id}" aria-pressed="${y===x}"><b>${esc(y.c)}</b><b class="num">${chf(y.m)}</b><small>${esc(y.o)}</small><small class="${y.t==='facture'&&y!==x?'late':''}">${y.t==='facture'?jours(since(due(y)))+' de retard':'devis, '+jours(since(y.d))}</small></button>`).join('')||`<p>${S.list.length?'Aucune relance nécessaire. Les prochains dossiers apparaîtront ici dès que leur délai sera dépassé.':'Ajoutez votre premier dossier plus bas, ou collez vos lignes depuis Excel.'}</p>`;
-$('msg').innerHTML=x?`<label for="txt">${x.t==='devis'?'Relance de devis':x.r.length>1?'Dernier rappel':x.r.length?'Deuxième rappel':'Premier rappel'} pour ${esc(x.c)}</label><textarea id="txt"></textarea><div class="row"><button id="cp" class="go">Copier le message</button><button id="sent">Marquer comme relancé</button><button id="done">${x.t==='devis'?'Devis accepté':'Facture payée'}</button></div><p class="mute">${x.r.length?'Déjà relancé le '+x.r.map(fr).join(', le '):'Jamais relancé'}. Relisez avant d’envoyer.</p>`:'';
-if(x){$('txt').value=draft[x.id]??letter(x);$('txt').oninput=e=>draft[x.id]=e.target.value;
+$('figs').innerHTML=`<div><b class="num">${chf(total(late))}</b><span>factures en retard</span></div><div><b class="num">${chf(total(dv))}</b><span>devis en attente</span></div>`+(won+no?`<div><b class="num">${won} sur ${won+no}</b><span>devis acceptés</span></div>`:'');
+$('todo').innerHTML=t.map(y=>`<button data-sel="${y.id}" aria-pressed="${y===x}"><b>${esc(y.c)}</b><b class="num">${chf(y.m)}</b><small>${esc(y.o)}</small><small class="${y.t==='facture'&&y!==x?'late':''}">${y.t==='facture'?jours(since(due(y)))+' de retard':'devis, '+jours(since(y.d))}</small></button>`).join('')||(S.list.length?'<p>Aucune relance nécessaire. Les prochains dossiers apparaîtront ici dès que leur délai sera dépassé.</p>':'<div><p>Ajoutez votre premier dossier. Vous verrez ici qui relancer, avec le message déjà rédigé.</p><button data-add class="go">Ajouter un dossier</button></div>');
+$('msg').innerHTML=x?`<label for="txt">${x.t==='devis'?'Relance de devis':x.r.length>1?'Dernier rappel':x.r.length?'Deuxième rappel':'Premier rappel'} pour ${esc(x.c)}</label><textarea id="txt"></textarea><div class="row">${x.em?'<a id="ml" class="btn go">Ouvrir dans l’e-mail</a>':''}${x.tel?'<a id="wa" class="btn" target="_blank" rel="noopener noreferrer">WhatsApp</a>'+`<a class="btn" href="tel:+${tel(x.tel)}">Appeler</a>`:''}<button id="cp"${x.em?'':' class="go"'}>Copier le message</button>${x.em||x.tel?'':`<button data-ed="${x.id}">Ajouter un contact</button>`}</div><div class="row"><button id="sent">Marquer comme relancé</button><button id="done">${x.t==='devis'?'Devis accepté':'Facture payée'}</button></div><p class="mute">${x.r.length?'Déjà relancé le '+x.r.map(fr).join(', le '):'Jamais relancé'}. Relisez, envoyez, puis marquez comme relancé.</p>${x.nt?`<p class="note">Note : ${esc(x.nt)}</p>`:''}`:'';
+if(x){$('txt').value=draft[x.id]??letter(x);links(x);$('txt').oninput=e=>{draft[x.id]=e.target.value;links(x)};
 $('cp').onclick=()=>copy($('txt').value,'Message copié');
-$('sent').onclick=()=>act(()=>{x.r.push(today());delete draft[x.id]},'Relance notée, prochain rappel dans 7 jours');
+$('sent').onclick=()=>act(()=>{x.r.push(today());delete draft[x.id]},'Relance notée, prochain rappel dans '+jours(gap()));
 $('done').onclick=()=>act(()=>{x.st=x.t==='devis'?'accepte':'regle'},'Statut mis à jour')}
 $('undo').disabled=!past.length;$('undo').style.opacity=past.length?1:.5;$('sum').textContent=summary();
-for(const[k,i]of[['n','s-n'],['d','s-d'],['p','s-p']])if(document.activeElement!==$(i))$(i).value=S.set[k];
+for(const[k,i]of[['n','s-n'],['d','s-d'],['p','s-p'],['r','s-r'],['s','s-s'],['i','s-i']])if(document.activeElement!==$(i))$(i).value=S.set[k]??(k==='r'?7:'');
 rows()};
 const nid=()=>Math.max(0,...S.list.map(x=>x.id))+1;
 const amount=s=>{s=String(s).replace(/CHF|[\s'’]/gi,'');if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');else s=s.replace(/,/g,'');return s&&+s>0?+s:null};
 const date=s=>{const m=/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/.exec(s.trim());const v=m?`${m[3]}-${pad(m[2])}-${pad(m[1])}`:s.trim();if(!/^\d{4}-\d\d-\d\d$/.test(v))return null;return plus(v,0)===v?v:null};
-$('todo').onclick=e=>{const b=e.target.closest('[data-sel]');if(b){S.sel=+b.dataset.sel;draw()}};
+// Fiche : même formulaire pour ajouter et modifier
+let edit=null;const form=x=>{edit=x?x.id:null;$('dlg-t').textContent=x?'Modifier le dossier':'Nouveau dossier';$('a-del').hidden=!x;for(const[i,k]of[['a-c','c'],['a-o','o'],['a-no','no'],['a-m','m'],['a-em','em'],['a-tel','tel'],['a-nt','nt']])$(i).value=x?x[k]??'':'';$('a-m').setCustomValidity('');$('a-t').value=x?x.t:'devis';$('a-d').value=x?x.d:today();$('dlg').showModal()};
+$('a-new').onclick=()=>form();$('a-x').onclick=()=>$('dlg').close();$('a-m').oninput=e=>e.target.setCustomValidity('');
+$('msg').onclick=e=>{const id=+e.target.dataset.ed;if(id)form(S.list.find(x=>x.id===id))};
+$('a-del').onclick=()=>{const id=edit;$('dlg').close();act(()=>{S.list=S.list.filter(x=>x.id!==id);delete draft[id]},'Dossier supprimé. « Annuler » permet de revenir en arrière')};
+$('go').onclick=()=>{create(blank());scrollTo(0,0);toast('Votre session est prête')};
+$('todo').onclick=e=>{if(e.target.closest('[data-add]'))return form();const b=e.target.closest('[data-sel]');if(b){S.sel=+b.dataset.sel;draw()}};
 $('rows').onchange=e=>{const id=+e.target.dataset.id,v=e.target.value;if(id)act(()=>S.list.find(x=>x.id===id).st=v,'Statut mis à jour')};
-$('rows').onclick=e=>{const id=+e.target.dataset.bill;if(id)act(()=>{const x=S.list.find(y=>y.id===id);Object.assign(x,{t:'facture',st:'attente',d:today(),r:[]});delete draft[id]},'Facture créée à la date du jour')};
+$('rows').onclick=e=>{const ed=+e.target.dataset.ed;if(ed)return form(S.list.find(x=>x.id===ed));const id=+e.target.dataset.bill;if(id)act(()=>{const x=S.list.find(y=>y.id===id);Object.assign(x,{t:'facture',st:'attente',d:today(),r:[],dv:1,no:''});delete draft[id]},'Facture créée à la date du jour')};
 $('q').oninput=rows;$('f').onchange=rows;
 $('undo').onclick=()=>{if(past.length){S=JSON.parse(past.pop());draft={};save();draw();toast('Action annulée')}};
 $('cpsum').onclick=()=>copy(summary(),'Résumé copié');
-$('add').onsubmit=e=>{e.preventDefault();const m=amount($('a-m').value);if(!m)return toast('Montant non reconnu');
-act(()=>S.list.unshift({id:nid(),c:$('a-c').value.trim(),o:$('a-o').value.trim(),t:$('a-t').value,m,d:$('a-d').value||today(),st:'attente',r:[]}),'Dossier ajouté');e.target.reset()};
-$('imp').onclick=()=>{const ok=[],bad=[];$('paste').value.split('\n').filter(l=>l.trim()).forEach(l=>{const p=l.split(l.includes('\t')?'\t':';').map(s=>s.trim()),m=amount(p[3]||''),d=date(p[4]||''),t=/^fact/i.test(p[2]||'')?'facture':/^devis/i.test(p[2]||'')?'devis':null;if(p[0]&&m&&d&&t)ok.push({c:p[0],o:p[1]||'',t,m,d,st:'attente',r:[]});else bad.push(l)});
+$('add').onsubmit=e=>{e.preventDefault();const m=amount($('a-m').value);if(!m){$('a-m').setCustomValidity('Montant non reconnu. Exemple : 1250.50');$('a-m').reportValidity();return}
+const id=edit,v={c:$('a-c').value.trim(),o:$('a-o').value.trim(),t:$('a-t').value,m,d:$('a-d').value||today()},more=extra({no:$('a-no').value,em:$('a-em').value,tel:$('a-tel').value,nt:$('a-nt').value});$('dlg').close();
+act(()=>{const x=id&&S.list.find(y=>y.id===id);if(!x)return S.list.unshift({id:nid(),...v,...more,st:'attente',r:[]});if(x.t!==v.t)Object.assign(x,{st:'attente',r:[]});for(const k of['no','em','tel','nt'])delete x[k];Object.assign(x,v,more);delete draft[id]},id?'Dossier modifié':'Dossier ajouté')};
+$('imp').onclick=()=>{const ok=[],bad=[];$('paste').value.split('\n').filter(l=>l.trim()).forEach(l=>{const p=l.split(l.includes('\t')?'\t':';').map(s=>s.trim()),m=amount(p[3]||''),d=date(p[4]||''),t=/^fact/i.test(p[2]||'')?'facture':/^devis/i.test(p[2]||'')?'devis':null;if(p[0]&&m&&d&&t)ok.push({c:p[0],o:p[1]||'',t,m,d,...extra({no:p[5],em:p[6],tel:p[7]}),st:'attente',r:[]});else bad.push(l)});
 if(ok.length)act(()=>ok.forEach(x=>S.list.unshift({id:nid(),...x})));$('paste').value=bad.join('\n');toast(`${ok.length} importé(s)`+(bad.length?`, ${bad.length} ligne(s) à corriger`:''))};
 $('s-n').onchange=e=>act(()=>{S.set.n=e.target.value.trim()||'Mon entreprise';draft={}});
-for(const[k,i]of[['d','s-d'],['p','s-p']])$(i).onchange=e=>act(()=>{S.set[k]=Math.max(1,Math.round(+e.target.value)||S.set[k]);draft={}});
-$('reset').onclick=()=>act(()=>{S=demo();draft={}},'Démonstration rechargée dans cette session');
+for(const[k,i]of[['d','s-d'],['p','s-p'],['r','s-r']])$(i).onchange=e=>act(()=>{S.set[k]=Math.min(+e.target.max,Math.max(1,Math.round(+e.target.value)||S.set[k]||7));draft={}});
+$('s-s').onchange=e=>act(()=>{S.set.s=e.target.value.trim();draft={}});
+$('s-i').onchange=e=>{const t=e.target.value.trim(),v=iban(t);if(t&&!v){toast('IBAN non valable : vérifiez les chiffres, il n’a pas été enregistré');return}act(()=>{S.set.i=v||'';draft={}},v?'IBAN enregistré':'IBAN retiré')};
+$('reset').onclick=()=>{create(demo());scrollTo(0,0);toast('Démonstration ouverte dans une session à part')};
 twice($('wipe'),'Confirmer : tout effacer',()=>act(()=>{if(S.demo)S.set.n='Mon entreprise';S.demo=false;S.list=[];S.sel=null;draft={}},'Tout est effacé. « Annuler » permet de revenir en arrière'));
 twice($('s-del'),'Confirmer la suppression',()=>{const i=index();i.list=i.list.filter(x=>x.id!==cur);setIndex(i);try{localStorage.removeItem(key(cur))}catch(e){}
 const n=i.list.find(x=>valid(read(key(x.id))));if(n)show(n.id,read(key(n.id)));else create(blank());toast('Session supprimée')});
 $('cur').onchange=e=>{const s=read(key(e.target.value));if(valid(s)){show(e.target.value,s);toast('Session ouverte : '+S.set.n)}else{draw();toast('Cette session est introuvable')}};
 $('s-new').onclick=()=>{const h=$('new').hidden=!$('new').hidden;$('s-new').setAttribute('aria-expanded',!h);if(!h)$('n-n').focus()};
 $('new').onsubmit=e=>{e.preventDefault();const n=$('n-n').value.trim();if(!n)return;const ok=create(blank(n));e.target.reset();$('new').hidden=true;$('s-new').setAttribute('aria-expanded',false);if(ok)toast('Session créée : '+n)};
-$('s-out').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({app:'suivi-devis',version:1,session:S},null,1)],{type:'application/json'}));
-a.href=u;a.download='suivi-'+(S.set.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'session')+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4);toast('Session enregistrée dans un fichier')};
+$('s-out').onclick=()=>{down(JSON.stringify({app:'suivi-devis',version:1,session:S},null,1),'application/json','.json');backed();toast('Session enregistrée dans un fichier')};
+// Export Excel : point-virgule et BOM pour les accents ; l'apostrophe empêche Excel d'exécuter une formule
+$('csv').onclick=()=>{const q=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&!/^\+[\d\s]+$/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'},st={attente:'En attente',accepte:'Accepté',refuse:'Refusé',regle:'Payée'};
+down('\ufeff'+[['Client','Travaux','Type','Montant CHF','Envoyé le','Numéro','E-mail','Téléphone','Échéance','Statut','Relances','Note'],...S.list.map(x=>[x.c,x.o,x.t==='devis'?'Devis':'Facture',x.m,fr(x.d),x.no,x.em,x.tel,x.t==='facture'?fr(due(x)):'',x.t==='facture'&&open(x)?'À payer':st[x.st],x.r.map(fr).join(', '),x.nt])].map(l=>l.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8','.csv');toast('Tableau téléchargé')};
 $('s-in').onclick=()=>$('s-file').click();
 $('s-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let c=null;try{const j=JSON.parse(await f.text());if(j&&j.app==='suivi-devis')c=clean(j.session)}catch(x){}e.target.value='';
-if(!c)return toast("Ce fichier n'est pas une session de ce programme");if(create(c.s))toast('Session ouverte : '+S.set.n+(c.lost?`, ${c.lost} ligne(s) illisible(s) ignorée(s)`:''))};
+if(!c)return toast("Ce fichier n'est pas une session de ce programme");if(create(c.s)){backed();toast('Session ouverte : '+S.set.n+(c.lost?`, ${c.lost} ligne(s) illisible(s) ignorée(s)`:''))}};
 // Même session ouverte dans deux onglets : on reprend la dernière version enregistrée
 addEventListener('storage',e=>{if(e.key===key(cur)&&e.newValue){const s=read(e.key);if(valid(s)){S=s;past=[];draw()}}else if(e.key===IDX)draw()});
-const F=['a-c','a-o','a-t','a-m','a-d','paste','q','f'];
+const F=['paste','q','f'];
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const start=h=>{const i=index();if(i.list.some(x=>x.id===i.cur))cur=i.cur;let s=h&&h.S;if(!s)s=read(key(cur));
 S=valid(s)?s:demo();if(S.demo===undefined)S.demo=S.set.n==='Jardins du Vallon';save();draft=h&&h.draft||{};if(h&&h.v)F.forEach((i,n)=>{if(h.v[n])$(i).value=h.v[n]});draw()};
 const hot=window.claude&&window.claude.hot;
