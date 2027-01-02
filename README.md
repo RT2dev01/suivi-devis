@@ -1,4 +1,4 @@
-# Suivi devis et factures
+# Relance — suivi des devis et factures
 
 Pour artisans et petites entreprises : l'application montre quels devis et factures relancer et prépare le message à envoyer. Elle complète le logiciel de facturation, elle ne le remplace pas. Les données de démonstration (« Jardins du Vallon » et ses clients) sont fictives.
 
